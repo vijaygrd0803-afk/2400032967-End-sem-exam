@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Notes App</title>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        .note { 
+            padding: 10px; 
+            margin: 8px 0; 
+            background: #f2f2f2; 
+            border-radius: 5px; 
+        }
+        button { margin-left: 10px; }
+    </style>
+</head>
+<body>
+
+<h2>Student Notes App</h2>
+
+<input id="noteInput" type="text" placeholder="Enter a note">
+<button onclick="addNote()">Add</button>
+
+<h3>Saved Notes</h3>
+<div id="notesList"></div>
+
+<script>
+    // Load notes on page load
+    window.onload = function() {
+        displayNotes();
+    }
+
+    function getNotes() {
+        return JSON.parse(localStorage.getItem("notes") || "[]");
+    }
+
+    function saveNotes(notes) {
+        localStorage.setItem("notes", JSON.stringify(notes));
+    }
+
+    function addNote() {
+        let noteText = document.getElementById("noteInput").value;
+        if (noteText.trim() === "") return;
+
+        let notes = getNotes();
+        notes.push(noteText);
+        saveNotes(notes);
+
+        document.getElementById("noteInput").value = "";
+        displayNotes();
+    }
+
+    function deleteNote(index) {
+        let notes = getNotes();
+        notes.splice(index, 1);
+        saveNotes(notes);
+        displayNotes();
+    }
+
+    function editNote(index) {
+        let notes = getNotes();
+        let newText = prompt("Edit Note:", notes[index]);
+        if (newText !== null) {
+            notes[index] = newText;
+            saveNotes(notes);
+            displayNotes();
+        }
+    }
+
+    function displayNotes() {
+        let notes = getNotes();
+        let list = document.getElementById("notesList");
+        list.innerHTML = "";
+
+        notes.forEach((note, index) => {
+            list.innerHTML += `
+                <div class="note">
+                    ${note}
+                    <button onclick="editNote(${index})">Edit</button>
+                    <button onclick="deleteNote(${index})">Delete</button>
+                </div>
+            `;
+        });
+    }
+</script>
+
+</body>
+</html>
